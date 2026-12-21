@@ -37,7 +37,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<PackageReference Include="DoenaSoft.AbstractionLayer.UI" Version="2.0.8" />
+		<ProjectReference Include="..\AbstractionLayer.UI\AbstractionLayer.UI.csproj" />
 	</ItemGroup>
 
 </Project>
