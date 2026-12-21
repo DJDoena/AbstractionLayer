@@ -1,4 +1,6 @@
 ﻿using System;
+using System;
+using System.Threading;
 using SIO = System.IO;
 
 namespace DoenaSoft.AbstractionLayer.IOServices;
@@ -60,6 +62,15 @@ public interface IFileInfo : IFileSystemInfo, IEquatable<IFileInfo>
     /// <param name="destFileName">The name of the new file to copy to.</param>
     /// <param name="overwrite">true to allow an existing file to be overwritten; otherwise, false.</param>
     IFileInfo CopyTo(string destFileName, bool overwrite);
+
+    /// <summary>
+    /// Copies an existing file to a new file in chunks, so that the copy can be observed and cancelled while it is running. See <see cref="IFile.Copy(string, string, bool, IProgress{long}, CancellationToken)"/>.
+    /// </summary>
+    /// <param name="destFileName">The name of the new file to copy to.</param>
+    /// <param name="overwrite">true to allow an existing file to be overwritten; otherwise, false.</param>
+    /// <param name="progress">Receives the number of bytes copied so far after every chunk; may be null</param>
+    /// <param name="cancellationToken">Cancels the copy between two chunks</param>
+    IFileInfo CopyTo(string destFileName, bool overwrite, IProgress<long> progress, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Replaces the contents of a specified file with the file described by the current object, deleting the original file, and creating a backup of the replaced file.

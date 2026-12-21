@@ -29,6 +29,20 @@ public interface IFile : IIOServiceItem
     void Copy(string sourceFileName, string destinationFileName, bool overwrite = true);
 
     /// <summary>
+    /// Copies a file in chunks, so that the copy can be observed and cancelled while it is running.
+    /// The content is first written to a temporary file next to the target and only moved over the target once it is complete.
+    /// A cancelled or failed copy therefore never leaves a truncated target file and keeps an existing target file intact.
+    /// </summary>
+    /// <param name="sourceFileName">Name of the source file</param>
+    /// <param name="destinationFileName">Name of the target file</param>
+    /// <param name="overwrite">Whether an existing target file shall be overwritten</param>
+    /// <param name="progress">Receives the number of bytes copied so far after every chunk; may be null</param>
+    /// <param name="cancellationToken">Cancels the copy between two chunks</param>
+    /// <exception cref="OperationCanceledException">The copy was cancelled; the temporary file has been removed</exception>
+    /// <exception cref="SIO.IOException">The target exists and <paramref name="overwrite"/> is false, or an I/O error occurred</exception>
+    void Copy(string sourceFileName, string destinationFileName, bool overwrite, IProgress<long> progress, CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Moves a file.
     /// </summary>
     /// <param name="oldFileName">Existing name of the file</param>
