@@ -70,6 +70,12 @@ public interface IIOServices
     IFileSystemWatcher GetFileSystemWatcher(string folder, string searchPattern = "*.*");
 
     /// <summary>
+    /// Returns a <see cref="IFileSystemWatcher"/> that is not yet bound to a folder. Set <see cref="IFileSystemWatcher.FolderName"/> before enabling it.
+    /// </summary>
+    /// <returns>An unconfigured <see cref="IFileSystemWatcher"/></returns>
+    IFileSystemWatcher GetFileSystemWatcher();
+
+    /// <summary>
     /// Creates a new <see cref="IRenameQueue"/> to perform mass renames of files.
     /// </summary>
     /// <param name="logger">An optional logger to use for rename output</param>

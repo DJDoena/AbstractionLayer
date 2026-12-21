@@ -6,23 +6,8 @@ namespace DoenaSoft.AbstractionLayer.IOServices;
 /// <summary>
 /// Interface to seperate FileInfo concerns from an concrete implementation.
 /// </summary>
-public interface IFileInfo : IIOServiceItem, IEquatable<IFileInfo>
+public interface IFileInfo : IFileSystemInfo, IEquatable<IFileInfo>
 {
-    /// <summary>
-    /// Returns the file name including the extension but without the path.
-    /// </summary>
-    string Name { get; }
-
-    /// <summary>
-    /// Returns the file extension including the leading '.'.
-    /// </summary>
-    string Extension { get; }
-
-    /// <summary>
-    /// Returns the full file name including path and extension.
-    /// </summary>
-    string FullName { get; }
-
     /// <summary>
     /// Returns the folder that contains the file.
     /// </summary>
@@ -39,19 +24,9 @@ public interface IFileInfo : IIOServiceItem, IEquatable<IFileInfo>
     string NameWithoutExtension { get; }
 
     /// <summary>
-    /// Returns whether the file exists.
-    /// </summary>
-    bool Exists { get; }
-
-    /// <summary>
     /// Returns the size in bytes.
     /// </summary>
     long Length { get; }
-
-    /// <summary>
-    /// Gets or sets the attributes for the current file.
-    /// </summary>
-    SIO.FileAttributes Attributes { get; set; }
 
     /// <summary>
     /// Gets a value indicating whether the file is read-only.
@@ -59,40 +34,19 @@ public interface IFileInfo : IIOServiceItem, IEquatable<IFileInfo>
     bool IsReadOnly { get; set; }
 
     /// <summary>
-    /// Gets or sets the time when the current file was last written to.
-    /// </summary>
-    DateTime LastWriteTime { get; set; }
-
-    /// <summary>
-    /// Gets or sets the time (UTC) when the current file was last written to.
-    /// </summary>
-    DateTime LastWriteTimeUtc { get; set; }
-
-    /// <summary>
-    /// Gets or sets the creation time of the current file.
-    /// </summary>
-    DateTime CreationTime { get; set; }
-
-    /// <summary>
-    /// Gets or sets the creation time (UTC) of the current file.
-    /// </summary>
-    DateTime CreationTimeUtc { get; set; }
-
-    /// <summary>
-    /// Gets or sets the time the current file was last accessed.
-    /// </summary>
-    DateTime LastAccessTime { get; set; }
-
-    /// <summary>
-    /// Gets or sets the time (UTC) the current file was last accessed.
-    /// </summary>
-    DateTime LastAccessTimeUtc { get; set; }
-
-    /// <summary>
     /// Moves a specified file to a new location, providing the option to specify a new file name.
     /// </summary>
     /// <param name="targetFileName">the path to move the file to, which can specify a different file name</param>
     void MoveTo(string targetFileName);
+
+#if NET
+    /// <summary>
+    /// Moves a specified file to a new location, providing the options to specify a new file name and to overwrite the destination file if it already exists.
+    /// </summary>
+    /// <param name="targetFileName">the path to move the file to, which can specify a different file name</param>
+    /// <param name="overwrite">true to overwrite the destination file if it already exists; false otherwise</param>
+    void MoveTo(string targetFileName, bool overwrite);
+#endif
 
     /// <summary>
     /// Copies an existing file to a new file, disallowing the overwriting of an existing file.
@@ -108,14 +62,41 @@ public interface IFileInfo : IIOServiceItem, IEquatable<IFileInfo>
     IFileInfo CopyTo(string destFileName, bool overwrite);
 
     /// <summary>
-    /// Deletes the file.
+    /// Replaces the contents of a specified file with the file described by the current object, deleting the original file, and creating a backup of the replaced file.
     /// </summary>
-    void Delete();
+    /// <param name="destinationFileName">The name of a file to replace with the current file</param>
+    /// <param name="destinationBackupFileName">The name of a file with which to create a backup of the file described by the destinationFileName parameter</param>
+    /// <returns>An <see cref="IFileInfo"/> that encapsulates information about the file described by the destinationFileName parameter</returns>
+    IFileInfo Replace(string destinationFileName, string destinationBackupFileName);
+
+    /// <summary>
+    /// Replaces the contents of a specified file with the file described by the current object, deleting the original file, and creating a backup of the replaced file. Also specifies whether to ignore merge errors.
+    /// </summary>
+    /// <param name="destinationFileName">The name of a file to replace with the current file</param>
+    /// <param name="destinationBackupFileName">The name of a file with which to create a backup of the file described by the destinationFileName parameter</param>
+    /// <param name="ignoreMetadataErrors">true to ignore merge errors (such as attributes and access control lists) from the replaced file to the replacement file; otherwise, false</param>
+    /// <returns>An <see cref="IFileInfo"/> that encapsulates information about the file described by the destinationFileName parameter</returns>
+    IFileInfo Replace(string destinationFileName, string destinationBackupFileName, bool ignoreMetadataErrors);
+
+    /// <summary>
+    /// Encrypts a file so that only the account used to encrypt the file can decrypt it.
+    /// </summary>
+    void Encrypt();
+
+    /// <summary>
+    /// Decrypts a file that was encrypted by the current account using the <see cref="Encrypt"/> method.
+    /// </summary>
+    void Decrypt();
 
     /// <summary>
     /// Creates a StreamWriter that writes a new text file.
     /// </summary>
     SIO.StreamWriter CreateText();
+
+    /// <summary>
+    /// Creates a StreamWriter that appends text to the file represented by this instance of the file.
+    /// </summary>
+    SIO.StreamWriter AppendText();
 
     /// <summary>
     /// Creates a write-only FileStream.
@@ -136,6 +117,13 @@ public interface IFileInfo : IIOServiceItem, IEquatable<IFileInfo>
     /// Opens a file in the specified mode with read, write, or read/write access and the specified sharing option.
     /// </summary>
     SIO.Stream Open(SIO.FileMode mode, SIO.FileAccess access, SIO.FileShare share);
+
+#if NET
+    /// <summary>
+    /// Initializes a new instance of the FileStream class with the specified creation mode, read/write and sharing permission, the access other FileStreams can have to the same file, the buffer size, additional file options and the allocation size.
+    /// </summary>
+    SIO.Stream Open(SIO.FileStreamOptions options);
+#endif
 
     /// <summary>
     /// Creates a read-only FileStream.

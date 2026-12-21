@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 
 namespace DoenaSoft.AbstractionLayer.IOServices;
 
@@ -111,4 +112,164 @@ public interface IPath : IIOServiceItem
     /// </summary>
     /// <returns>a random folder name or file name</returns>
     string GetRandomFileName();
+
+    /// <summary>
+    /// Provides a platform-specific character used to separate folder levels in a path string that reflects a hierarchical file system organization.
+    /// </summary>
+    char FolderSeparatorChar { get; }
+
+    /// <summary>
+    /// Provides a platform-specific alternate character used to separate folder levels in a path string that reflects a hierarchical file system organization.
+    /// </summary>
+    char AltFolderSeparatorChar { get; }
+
+    /// <summary>
+    /// A platform-specific separator character used to separate path strings in environment variables.
+    /// </summary>
+    char PathSeparator { get; }
+
+    /// <summary>
+    /// Provides a platform-specific volume separator character.
+    /// </summary>
+    char VolumeSeparatorChar { get; }
+
+#if NET
+    /// <summary>
+    /// Combines a span of strings into a path.
+    /// </summary>
+    /// <param name="parts">the path parts</param>
+    string Combine(params ReadOnlySpan<string> parts);
+
+    /// <summary>
+    /// Concatenates a span of path segments into a single path.
+    /// </summary>
+    /// <param name="parts">the path parts</param>
+    string Join(params ReadOnlySpan<string> parts);
+
+    /// <summary>
+    /// Concatenates an array of path segments into a single path.
+    /// </summary>
+    /// <param name="parts">the path parts</param>
+    string Join(params string[] parts);
+
+    /// <summary>
+    /// Concatenates two path segments into a single path.
+    /// </summary>
+    string Join(string path1, string path2);
+
+    /// <summary>
+    /// Concatenates three path segments into a single path.
+    /// </summary>
+    string Join(string path1, string path2, string path3);
+
+    /// <summary>
+    /// Concatenates four path segments into a single path.
+    /// </summary>
+    string Join(string path1, string path2, string path3, string path4);
+
+    /// <summary>
+    /// Concatenates two path segments into a single path.
+    /// </summary>
+    string Join(ReadOnlySpan<char> path1, ReadOnlySpan<char> path2);
+
+    /// <summary>
+    /// Concatenates three path segments into a single path.
+    /// </summary>
+    string Join(ReadOnlySpan<char> path1, ReadOnlySpan<char> path2, ReadOnlySpan<char> path3);
+
+    /// <summary>
+    /// Concatenates four path segments into a single path.
+    /// </summary>
+    string Join(ReadOnlySpan<char> path1, ReadOnlySpan<char> path2, ReadOnlySpan<char> path3, ReadOnlySpan<char> path4);
+
+    /// <summary>
+    /// Tries to concatenate two path segments into a single path, returning a value that indicates whether the operation succeeded.
+    /// </summary>
+    bool TryJoin(ReadOnlySpan<char> path1, ReadOnlySpan<char> path2, Span<char> destination, out int charsWritten);
+
+    /// <summary>
+    /// Tries to concatenate three path segments into a single path, returning a value that indicates whether the operation succeeded.
+    /// </summary>
+    bool TryJoin(ReadOnlySpan<char> path1, ReadOnlySpan<char> path2, ReadOnlySpan<char> path3, Span<char> destination, out int charsWritten);
+
+    /// <summary>
+    /// Returns a value that indicates whether the specified path ends in a folder separator.
+    /// </summary>
+    bool EndsInFolderSeparator(string path);
+
+    /// <summary>
+    /// Returns a value that indicates whether the specified path ends in a folder separator.
+    /// </summary>
+    bool EndsInFolderSeparator(ReadOnlySpan<char> path);
+
+    /// <summary>
+    /// Trims one trailing folder separator from the specified path, if one exists.
+    /// </summary>
+    string TrimEndingFolderSeparator(string path);
+
+    /// <summary>
+    /// Trims one trailing folder separator from the specified path, if one exists.
+    /// </summary>
+    ReadOnlySpan<char> TrimEndingFolderSeparator(ReadOnlySpan<char> path);
+
+    /// <summary>
+    /// Determines whether the specified file or folder exists.
+    /// </summary>
+    bool Exists(string path);
+
+    /// <summary>
+    /// Returns the absolute path for the specified path string, resolved against the given base path.
+    /// </summary>
+    string GetFullPath(string path, string basePath);
+
+    /// <summary>
+    /// Returns a relative path from one path to another.
+    /// </summary>
+    string GetRelativePath(string relativeTo, string path);
+
+    /// <summary>
+    /// Returns a value that indicates whether the specified file path is fixed to a specific drive or UNC path.
+    /// </summary>
+    bool IsPathFullyQualified(string path);
+
+    /// <summary>
+    /// Returns a value that indicates whether the specified file path is fixed to a specific drive or UNC path.
+    /// </summary>
+    bool IsPathFullyQualified(ReadOnlySpan<char> path);
+
+    /// <summary>
+    /// Returns the folder information for the specified path represented by a character span.
+    /// </summary>
+    ReadOnlySpan<char> GetFolderName(ReadOnlySpan<char> path);
+
+    /// <summary>
+    /// Returns the extension of a file path that is represented by a read-only character span.
+    /// </summary>
+    ReadOnlySpan<char> GetExtension(ReadOnlySpan<char> path);
+
+    /// <summary>
+    /// Returns the file name and extension of a file path that is represented by a read-only character span.
+    /// </summary>
+    ReadOnlySpan<char> GetFileName(ReadOnlySpan<char> path);
+
+    /// <summary>
+    /// Returns the file name of a file path that is represented by a read-only character span without the extension.
+    /// </summary>
+    ReadOnlySpan<char> GetFileNameWithoutExtension(ReadOnlySpan<char> path);
+
+    /// <summary>
+    /// Gets the root folder information from the path contained in the specified character span.
+    /// </summary>
+    ReadOnlySpan<char> GetPathRoot(ReadOnlySpan<char> path);
+
+    /// <summary>
+    /// Determines whether the path represented by the specified character span includes a file name extension.
+    /// </summary>
+    bool HasExtension(ReadOnlySpan<char> path);
+
+    /// <summary>
+    /// Returns a value that indicates whether the specified character span contains a rooted path.
+    /// </summary>
+    bool IsPathRooted(ReadOnlySpan<char> path);
+#endif
 }

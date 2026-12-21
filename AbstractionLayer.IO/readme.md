@@ -20,9 +20,10 @@ The project provides several interfaces that represent parts of the file system.
 
 - **`IIOServices`** - The main entry point that aggregates access to all I/O services. Provides factory methods for files, folders, drives, and file system watchers.
 
-### Base Interface
+### Base Interfaces
 
 - **`IIOServiceItem`** - Base interface for all types that provide access to the master `IIOServices` interface. All file system-related interfaces inherit from this.
+- **`IFileSystemInfo`** - Common base of `IFileInfo` and `IFolderInfo` (name, extension, full name, exists, attributes, timestamps, delete, refresh and, on .NET 10, link target / symbolic link / Unix file mode support).
 
 ### Path and File Operations
 
@@ -48,6 +49,10 @@ The project provides several interfaces that represent parts of the file system.
 - **`IRenameResult`** - Result information for rename operations including successful/failed files and rollback details.
 - **`IRenameResultDetail`** - Details of a single rename operation (source, target, error message).
 - **`IShortcut`** - Abstraction for creating and managing file shortcuts with description, target path, and working folder.
+
+### Framework-specific members
+
+Members that only exist in modern .NET (async APIs, `Span`/`Memory` overloads, `EnumerationOptions`, `SafeFileHandle`, symbolic links, Unix file modes, `Path.Join`/`GetRelativePath`, etc.) are only part of the interfaces when targeting **net10.0** (`#if NET`). The `netstandard2.0` and `net472` builds expose the subset available in those frameworks.
 
 ### Enumerations
 

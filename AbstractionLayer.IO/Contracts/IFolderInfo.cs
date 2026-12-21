@@ -1,4 +1,4 @@
-﻿using System;
+﻿﻿using System;
 using System.Collections.Generic;
 using SIO = System.IO;
 
@@ -7,13 +7,8 @@ namespace DoenaSoft.AbstractionLayer.IOServices;
 /// <summary>
 /// Interface to seperate FolderInfo concerns from an concrete implementation.
 /// </summary>
-public interface IFolderInfo : IIOServiceItem, IEquatable<IFolderInfo>
+public interface IFolderInfo : IFileSystemInfo, IEquatable<IFolderInfo>
 {
-    /// <summary>
-    /// Returns the folder name without the path.
-    /// </summary>
-    string Name { get; }
-
     /// <summary>
     /// Returns the parent folder.
     /// </summary>
@@ -28,46 +23,6 @@ public interface IFolderInfo : IIOServiceItem, IEquatable<IFolderInfo>
     /// Returns the drive.
     /// </summary>
     IDriveInfo Drive { get; }
-
-    /// <summary>
-    /// Returns whether the folder exists.
-    /// </summary>
-    bool Exists { get; }
-
-    /// <summary>
-    /// Returns the full folder name including path.
-    /// </summary>
-    string FullName { get; }
-
-    /// <summary>
-    /// Gets or sets the time when the current folder was last written to.
-    /// </summary>
-    DateTime LastWriteTime { get; set; }
-
-    /// <summary>
-    /// Gets or sets the time (UTC) when the current folder was last written to.
-    /// </summary>
-    DateTime LastWriteTimeUtc { get; set; }
-
-    /// <summary>
-    /// Gets or sets the creation time of the current folder.
-    /// </summary>
-    DateTime CreationTime { get; set; }
-
-    /// <summary>
-    /// Gets or sets the creation time (UTC) of the current folder.
-    /// </summary>
-    DateTime CreationTimeUtc { get; set; }
-
-    /// <summary>
-    /// Gets or sets the time the current folder was last accessed.
-    /// </summary>
-    DateTime LastAccessTime { get; set; }
-
-    /// <summary>
-    /// Gets or sets the time (UTC) the current folder was last accessed.
-    /// </summary>
-    DateTime LastAccessTimeUtc { get; set; }
 
     /// <summary>
     /// Creates the folder.
@@ -91,16 +46,6 @@ public interface IFolderInfo : IIOServiceItem, IEquatable<IFolderInfo>
     /// <returns>All folders in the folder according to the search pattern and option</returns>
     IEnumerable<IFolderInfo> GetFolders(string searchPattern
         , SIO.SearchOption searchOption = SIO.SearchOption.TopDirectoryOnly);
-
-    /// <summary>
-    /// Gets or sets the attributes for the current folder.
-    /// </summary>
-    SIO.FileAttributes Attributes { get; set; }
-
-    /// <summary>
-    /// Deletes the folder if it is empty.
-    /// </summary>
-    void Delete();
 
     /// <summary>
     /// Deletes the folder, and, if specified, any subdirectories and files in the folder.
@@ -133,4 +78,103 @@ public interface IFolderInfo : IIOServiceItem, IEquatable<IFolderInfo>
     /// Returns an enumerable collection of file information that matches a search pattern.
     /// </summary>
     IEnumerable<IFileInfo> GetFiles(string searchPattern);
+
+    /// <summary>
+    /// Creates a subfolder or subfolders on the specified path. The specified path can be relative to this instance of the <see cref="IFolderInfo"/>.
+    /// </summary>
+    /// <param name="path">The specified path. This cannot be a different disk volume or Universal Naming Convention (UNC) name.</param>
+    /// <returns>The last folder specified in path</returns>
+    IFolderInfo CreateSubfolder(string path);
+
+    /// <summary>
+    /// Returns an enumerable collection of folder information in the current folder.
+    /// </summary>
+    IEnumerable<IFolderInfo> EnumerateFolders();
+
+    /// <summary>
+    /// Returns an enumerable collection of folder information that matches a specified search pattern.
+    /// </summary>
+    IEnumerable<IFolderInfo> EnumerateFolders(string searchPattern);
+
+    /// <summary>
+    /// Returns an enumerable collection of folder information that matches a specified search pattern and search subfolder option.
+    /// </summary>
+    IEnumerable<IFolderInfo> EnumerateFolders(string searchPattern, SIO.SearchOption searchOption);
+
+    /// <summary>
+    /// Returns an enumerable collection of file information in the current folder.
+    /// </summary>
+    IEnumerable<IFileInfo> EnumerateFiles();
+
+    /// <summary>
+    /// Returns an enumerable collection of file information that matches a search pattern.
+    /// </summary>
+    IEnumerable<IFileInfo> EnumerateFiles(string searchPattern);
+
+    /// <summary>
+    /// Returns an enumerable collection of file information that matches a specified search pattern and search subfolder option.
+    /// </summary>
+    IEnumerable<IFileInfo> EnumerateFiles(string searchPattern, SIO.SearchOption searchOption);
+
+    /// <summary>
+    /// Returns an enumerable collection of file system information in the current folder.
+    /// </summary>
+    IEnumerable<IFileSystemInfo> EnumerateFileSystemInfos();
+
+    /// <summary>
+    /// Returns an enumerable collection of file system information that matches a specified search pattern.
+    /// </summary>
+    IEnumerable<IFileSystemInfo> EnumerateFileSystemInfos(string searchPattern);
+
+    /// <summary>
+    /// Returns an enumerable collection of file system information that matches a specified search pattern and search subfolder option.
+    /// </summary>
+    IEnumerable<IFileSystemInfo> EnumerateFileSystemInfos(string searchPattern, SIO.SearchOption searchOption);
+
+    /// <summary>
+    /// Returns the file system information entries in the current folder.
+    /// </summary>
+    IEnumerable<IFileSystemInfo> GetFileSystemInfos();
+
+    /// <summary>
+    /// Returns the file system information entries that matches a specified search pattern.
+    /// </summary>
+    IEnumerable<IFileSystemInfo> GetFileSystemInfos(string searchPattern);
+
+    /// <summary>
+    /// Returns the file system information entries that matches a specified search pattern and search subfolder option.
+    /// </summary>
+    IEnumerable<IFileSystemInfo> GetFileSystemInfos(string searchPattern, SIO.SearchOption searchOption);
+
+#if NET
+    /// <summary>
+    /// Returns the subfolders of the current folder that match the given search pattern and enumeration options.
+    /// </summary>
+    IEnumerable<IFolderInfo> GetFolders(string searchPattern, SIO.EnumerationOptions enumerationOptions);
+
+    /// <summary>
+    /// Returns the files of the current folder that match the given search pattern and enumeration options.
+    /// </summary>
+    IEnumerable<IFileInfo> GetFiles(string searchPattern, SIO.EnumerationOptions enumerationOptions);
+
+    /// <summary>
+    /// Returns the file system information entries that matches the given search pattern and enumeration options.
+    /// </summary>
+    IEnumerable<IFileSystemInfo> GetFileSystemInfos(string searchPattern, SIO.EnumerationOptions enumerationOptions);
+
+    /// <summary>
+    /// Returns an enumerable collection of folder information that matches the given search pattern and enumeration options.
+    /// </summary>
+    IEnumerable<IFolderInfo> EnumerateFolders(string searchPattern, SIO.EnumerationOptions enumerationOptions);
+
+    /// <summary>
+    /// Returns an enumerable collection of file information that matches the given search pattern and enumeration options.
+    /// </summary>
+    IEnumerable<IFileInfo> EnumerateFiles(string searchPattern, SIO.EnumerationOptions enumerationOptions);
+
+    /// <summary>
+    /// Returns an enumerable collection of file system information that matches the given search pattern and enumeration options.
+    /// </summary>
+    IEnumerable<IFileSystemInfo> EnumerateFileSystemInfos(string searchPattern, SIO.EnumerationOptions enumerationOptions);
+#endif
 }

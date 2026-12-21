@@ -18,9 +18,9 @@ public interface IDriveInfo : IIOServiceItem
     string DriveLabel { get; }
 
     /// <summary>
-    /// Returns the original volume label.
+    /// Returns or sets the original volume label.
     /// </summary>
-    string VolumeLabel { get; }
+    string VolumeLabel { get; set; }
 
     /// <summary>
     /// Returns the root folder name.
