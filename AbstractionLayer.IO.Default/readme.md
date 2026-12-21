@@ -106,6 +106,22 @@ io.File.Copy("source.txt", "dest.txt");
 //                      "to        "dest.txt""
 ```
 
+### Cancellable copy with progress
+
+`IFile.Copy` (and `IFileInfo.CopyTo`) have an overload that copies in 1 MiB chunks, reports the bytes copied so far and can be cancelled between two chunks:
+
+```csharp
+using var cancellation = new CancellationTokenSource();
+
+var progress = new Progress<long>(bytes => Console.WriteLine($"{bytes} bytes copied"));
+
+io.File.Copy("big.iso", "backup\\big.iso", overwrite: true, progress, cancellation.Token);
+```
+
+The content is written to `<target>.part` and only moved over the target when complete, together with creation time, last write time and the read-only/hidden/system/archive attributes. If the copy is cancelled (`OperationCanceledException`) or fails, the `.part` file is removed and an already existing target stays untouched.
+
+`IFile.Move` with `overwrite: true` replaces an existing target in a single operation (`File.Move(..., true)` on .NET, `MoveFileEx` on .NET Framework / .NET Standard under Windows), so the old target is not lost if the move fails.
+
 ### Dependency Injection
 
 Inject `IIOServices` into your classes for testability:

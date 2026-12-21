@@ -4,7 +4,9 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
+using DoenaSoft.AbstractionLayer.IO.Default.Tests.Mocks;
 using SIO = System.IO;
 
 namespace DoenaSoft.AbstractionLayer.IO.Default.Tests;
@@ -167,6 +169,166 @@ public class DefaultIOServicesTests
         _ioServices.GetFile(source).MoveTo(target, true);
 
         Assert.AreEqual("new", _ioServices.File.ReadAllText(target));
+    }
+
+    [TestMethod]
+    public void File_MoveWithOverwrite_ReplacesTargetAndRemovesSource()
+    {
+        var source = this.GetPath("source.txt");
+        var target = this.GetPath("target.txt");
+        _ioServices.File.WriteAllText(source, "new");
+        _ioServices.File.WriteAllText(target, "old");
+
+        _ioServices.File.Move(source, target, true);
+
+        Assert.AreEqual("new", _ioServices.File.ReadAllText(target));
+        Assert.IsFalse(_ioServices.File.Exists(source));
+    }
+
+    [TestMethod]
+    public void File_MoveWithoutOverwrite_ExistingTarget_ThrowsAndKeepsBothFiles()
+    {
+        var source = this.GetPath("source.txt");
+        var target = this.GetPath("target.txt");
+        _ioServices.File.WriteAllText(source, "new");
+        _ioServices.File.WriteAllText(target, "old");
+
+        Assert.ThrowsExactly<IOException>(() => _ioServices.File.Move(source, target, false));
+
+        Assert.AreEqual("old", _ioServices.File.ReadAllText(target));
+        Assert.AreEqual("new", _ioServices.File.ReadAllText(source));
+    }
+
+    [TestMethod]
+    public void File_MoveWithOverwrite_MissingSource_KeepsExistingTarget()
+    {
+        var target = this.GetPath("target.txt");
+        _ioServices.File.WriteAllText(target, "old");
+
+        Assert.ThrowsExactly<FileNotFoundException>(() => _ioServices.File.Move(this.GetPath("missing.txt"), target, true));
+
+        Assert.AreEqual("old", _ioServices.File.ReadAllText(target));
+    }
+
+    [TestMethod]
+    public void File_CopyWithProgress_CopiesContentAndReportsCumulativeBytes()
+    {
+        var source = this.GetPath("source.bin");
+        var target = this.GetPath("target.bin");
+        var content = new byte[(2 * 1024 * 1024) + 123];
+        new Random(42).NextBytes(content);
+        _ioServices.File.WriteAllBytes(source, content);
+
+        var reports = new List<long>();
+
+        _ioServices.File.Copy(source, target, false, new SynchronousProgress<long>(reports.Add));
+
+        CollectionAssert.AreEqual(content, _ioServices.File.ReadAllBytes(target));
+        Assert.IsTrue(reports.Count >= 3, "Progress should be reported per chunk.");
+        CollectionAssert.AreEqual(reports.OrderBy(value => value).ToList(), reports);
+        Assert.AreEqual(content.Length, reports.Last());
+        Assert.IsFalse(_ioServices.File.Exists(target + ".part"));
+    }
+
+    [TestMethod]
+    public void File_CopyWithProgress_CopiesTimestampsAndReadOnlyFlag()
+    {
+        var source = this.GetPath("source.txt");
+        var target = this.GetPath("target.txt");
+        _ioServices.File.WriteAllText(source, "x");
+        var written = new DateTime(2020, 1, 2, 3, 4, 5, DateTimeKind.Utc);
+        _ioServices.File.SetLastWriteTimeUtc(source, written);
+        _ioServices.File.SetAttributes(source, SIO.FileAttributes.ReadOnly);
+
+        try
+        {
+            _ioServices.File.Copy(source, target, false, null);
+
+            Assert.AreEqual(written, _ioServices.File.GetLastWriteTimeUtc(target));
+            Assert.IsTrue(_ioServices.File.GetAttributes(target).HasFlag(SIO.FileAttributes.ReadOnly));
+        }
+        finally
+        {
+            _ioServices.File.SetAttributes(source, SIO.FileAttributes.Normal);
+
+            if (_ioServices.File.Exists(target))
+            {
+                _ioServices.File.SetAttributes(target, SIO.FileAttributes.Normal);
+            }
+        }
+    }
+
+    [TestMethod]
+    public void File_CopyWithProgress_Cancelled_RemovesPartialFileAndKeepsExistingTarget()
+    {
+        var source = this.GetPath("source.bin");
+        var target = this.GetPath("target.bin");
+        _ioServices.File.WriteAllBytes(source, new byte[3 * 1024 * 1024]);
+        _ioServices.File.WriteAllText(target, "old");
+
+        using var cancellation = new CancellationTokenSource();
+
+        var progress = new SynchronousProgress<long>(_ => cancellation.Cancel());
+
+        Assert.ThrowsExactly<OperationCanceledException>(() => _ioServices.File.Copy(source, target, true, progress, cancellation.Token));
+
+        Assert.AreEqual("old", _ioServices.File.ReadAllText(target));
+        Assert.IsFalse(_ioServices.File.Exists(target + ".part"));
+    }
+
+    [TestMethod]
+    public void File_CopyWithProgress_Cancelled_DoesNotCreateTarget()
+    {
+        var source = this.GetPath("source.bin");
+        var target = this.GetPath("target.bin");
+        _ioServices.File.WriteAllBytes(source, new byte[3 * 1024 * 1024]);
+
+        using var cancellation = new CancellationTokenSource();
+
+        var progress = new SynchronousProgress<long>(_ => cancellation.Cancel());
+
+        Assert.ThrowsExactly<OperationCanceledException>(() => _ioServices.File.Copy(source, target, false, progress, cancellation.Token));
+
+        Assert.IsFalse(_ioServices.File.Exists(target));
+        Assert.IsFalse(_ioServices.File.Exists(target + ".part"));
+    }
+
+    [TestMethod]
+    public void File_CopyWithProgress_ExistingTargetWithoutOverwrite_ThrowsAndKeepsTarget()
+    {
+        var source = this.GetPath("source.txt");
+        var target = this.GetPath("target.txt");
+        _ioServices.File.WriteAllText(source, "new");
+        _ioServices.File.WriteAllText(target, "old");
+
+        Assert.ThrowsExactly<IOException>(() => _ioServices.File.Copy(source, target, false, null));
+
+        Assert.AreEqual("old", _ioServices.File.ReadAllText(target));
+        Assert.IsFalse(_ioServices.File.Exists(target + ".part"));
+    }
+
+    [TestMethod]
+    public void File_CopyWithProgress_MissingSource_RemovesPartialFile()
+    {
+        var target = this.GetPath("target.txt");
+
+        Assert.ThrowsExactly<FileNotFoundException>(() => _ioServices.File.Copy(this.GetPath("missing.txt"), target, true, null));
+
+        Assert.IsFalse(_ioServices.File.Exists(target));
+        Assert.IsFalse(_ioServices.File.Exists(target + ".part"));
+    }
+
+    [TestMethod]
+    public void FileInfo_CopyToWithProgress_ReturnsInfoOfTheCopy()
+    {
+        var source = this.GetPath("source.txt");
+        var target = this.GetPath("target.txt");
+        _ioServices.File.WriteAllText(source, "content");
+
+        var copy = _ioServices.GetFile(source).CopyTo(target, false, null);
+
+        Assert.AreEqual(target, copy.FullName);
+        Assert.AreEqual("content", _ioServices.File.ReadAllText(target));
     }
 
     [TestMethod]

@@ -1,9 +1,10 @@
-﻿using System;
+﻿using Microsoft.Win32.SafeHandles;
+using System;
 using System.Collections.Generic;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using Microsoft.Win32.SafeHandles;
 using SIO = System.IO;
 
 namespace DoenaSoft.AbstractionLayer.IOServices;
@@ -13,6 +14,16 @@ namespace DoenaSoft.AbstractionLayer.IOServices;
 /// </summary>
 internal sealed class File : IOServiceItem, IFile
 {
+    private const string PartialFileExtension = ".part";
+
+    private const int BufferSize = 1024 * 1024;
+
+    private const SIO.FileAttributes CopiedAttributes = SIO.FileAttributes.ReadOnly
+        | SIO.FileAttributes.Hidden
+        | SIO.FileAttributes.System
+        | SIO.FileAttributes.Archive
+        | SIO.FileAttributes.NotContentIndexed;
+
     private readonly ILogger _logger;
 
     public File(IIOServices ioServices
@@ -40,17 +51,53 @@ internal sealed class File : IOServiceItem, IFile
         SIO.File.Copy(sourceFileName, destinationFileName, overwrite);
     }
 
+    public void Copy(string sourceFileName
+        , string destinationFileName
+        , bool overwrite
+        , IProgress<long> progress
+        , CancellationToken cancellationToken = default)
+    {
+        _logger?.WriteLine($"Copy file \"{sourceFileName}\"", true);
+        _logger?.WriteLine($"to        \"{destinationFileName}\"");
+
+        if (!overwrite && SIO.File.Exists(destinationFileName))
+        {
+            throw new SIO.IOException($"The file '{destinationFileName}' already exists.");
+        }
+
+        var partialFileName = destinationFileName + PartialFileExtension;
+
+        var completed = false;
+
+        try
+        {
+            using (var source = new SIO.FileStream(sourceFileName, SIO.FileMode.Open, SIO.FileAccess.Read, SIO.FileShare.Read, BufferSize, SIO.FileOptions.SequentialScan))
+            using (var target = new SIO.FileStream(partialFileName, SIO.FileMode.Create, SIO.FileAccess.Write, SIO.FileShare.None, BufferSize))
+            {
+                CopyStream(source, target, progress, cancellationToken);
+            }
+
+            CopyMetadata(sourceFileName, partialFileName);
+
+            MoveCore(partialFileName, destinationFileName, overwrite);
+
+            completed = true;
+        }
+        finally
+        {
+            if (!completed)
+            {
+                DeletePartialFile(partialFileName);
+            }
+        }
+    }
+
     public void Move(string oldFileName, string newFileName, bool overwrite = true)
     {
         _logger?.WriteLine($"Move file \"{oldFileName}\"", true);
         _logger?.WriteLine($"to        \"{newFileName}\"");
 
-        if (overwrite && this.Exists(newFileName))
-        {
-            this.Delete(newFileName);
-        }
-
-        SIO.File.Move(oldFileName, newFileName);
+        MoveCore(oldFileName, newFileName, overwrite);
     }
 
     public SIO.Stream Create(string fileName) => SIO.File.Create(fileName);
@@ -381,4 +428,85 @@ internal sealed class File : IOServiceItem, IFile
 #endif
 
     #endregion
+
+    private static void CopyStream(SIO.Stream source
+        , SIO.Stream target
+        , IProgress<long> progress
+        , CancellationToken cancellationToken)
+    {
+        var buffer = new byte[BufferSize];
+
+        var copied = 0L;
+
+        while (true)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            var read = source.Read(buffer, 0, buffer.Length);
+
+            if (read <= 0)
+            {
+                break;
+            }
+
+            target.Write(buffer, 0, read);
+
+            copied += read;
+
+            progress?.Report(copied);
+        }
+    }
+
+    private static void CopyMetadata(string sourceFileName, string targetFileName)
+    {
+        // only the plain attribute flags can be set reliably; the times have to be set first because the file may become read-only
+        SIO.File.SetCreationTimeUtc(targetFileName, SIO.File.GetCreationTimeUtc(sourceFileName));
+        SIO.File.SetLastWriteTimeUtc(targetFileName, SIO.File.GetLastWriteTimeUtc(sourceFileName));
+        SIO.File.SetAttributes(targetFileName, SIO.File.GetAttributes(sourceFileName) & CopiedAttributes);
+    }
+
+    private static void DeletePartialFile(string partialFileName)
+    {
+        try
+        {
+            SIO.File.SetAttributes(partialFileName, SIO.FileAttributes.Normal);
+
+            SIO.File.Delete(partialFileName);
+        }
+        catch (Exception)
+        {
+            // the original error or cancellation is more relevant than a failed cleanup
+        }
+    }
+
+    /// <summary>
+    /// Moves a file; with <paramref name="overwrite"/> an existing target is replaced in one operation,
+    /// so it is never lost if the move fails.
+    /// </summary>
+    private static void MoveCore(string oldFileName
+        , string newFileName
+        , bool overwrite)
+    {
+#if NET
+        SIO.File.Move(oldFileName, newFileName, overwrite);
+#else
+        if (!overwrite)
+        {
+            SIO.File.Move(oldFileName, newFileName);
+        }
+        else if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+        {
+            NativeMethods.MoveReplacing(oldFileName, newFileName);
+        }
+        else
+        {
+            if (SIO.File.Exists(newFileName))
+            {
+                SIO.File.Delete(newFileName);
+            }
+
+            SIO.File.Move(oldFileName, newFileName);
+        }
+#endif
+    }
 }

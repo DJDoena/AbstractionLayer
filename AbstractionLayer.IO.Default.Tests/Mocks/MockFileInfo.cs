@@ -1,5 +1,6 @@
 ﻿using DoenaSoft.AbstractionLayer.IOServices;
 using System;
+using System.Threading;
 using SIO = System.IO;
 
 namespace DoenaSoft.AbstractionLayer.IO.Default.Tests.Mocks;
@@ -218,6 +219,7 @@ internal sealed class MockFileInfo : IFileInfo
 
     public IFileInfo CopyTo(string destFileName) => throw new NotImplementedException();
     public IFileInfo CopyTo(string destFileName, bool overwrite) => throw new NotImplementedException();
+    public IFileInfo CopyTo(string destFileName, bool overwrite, IProgress<long> progress, CancellationToken cancellationToken = default) => throw new NotImplementedException();
     public SIO.StreamWriter CreateText() => throw new NotImplementedException();
     public SIO.Stream Create() => throw new NotImplementedException();
     public SIO.Stream Open(SIO.FileMode mode) => throw new NotImplementedException();

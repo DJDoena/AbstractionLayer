@@ -39,6 +39,7 @@ internal sealed class MockFile : IFile
     }
 
     public void Copy(string sourceFileName, string destinationFileName, bool overwrite = true) => throw new NotImplementedException();
+    public void Copy(string sourceFileName, string destinationFileName, bool overwrite, IProgress<long> progress, CancellationToken cancellationToken = default) => throw new NotImplementedException();
     public void Move(string oldFileName, string newFileName, bool overwrite = true) => throw new NotImplementedException();
     public SIO.Stream Create(string fileName) => throw new NotImplementedException();
     public void Delete(string fileName) => throw new NotImplementedException();

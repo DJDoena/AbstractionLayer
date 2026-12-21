@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Diagnostics;
+using System.Threading;
 using SIO = System.IO;
 
 namespace DoenaSoft.AbstractionLayer.IOServices;
@@ -168,6 +169,25 @@ internal sealed class FileInfo : IOServiceItem, IFileInfo, IEquatable<FileInfo>,
     /// <param name="overwrite">true to allow an existing file to be overwritten; otherwise, false.</param>
     public IFileInfo CopyTo(string destFileName, bool overwrite)
         => new FileInfo(this.IOServices, _actual.CopyTo(destFileName, overwrite));
+
+    /// <summary>
+    /// Copies an existing file to a new file in chunks, so that the copy can be observed and cancelled while it is running.
+    /// </summary>
+    /// <param name="destFileName">The name of the new file to copy to.</param>
+    /// <param name="overwrite">true to allow an existing file to be overwritten; otherwise, false.</param>
+    /// <param name="progress">Receives the number of bytes copied so far after every chunk; may be null</param>
+    /// <param name="cancellationToken">Cancels the copy between two chunks</param>
+    public IFileInfo CopyTo(string destFileName
+        , bool overwrite
+        , IProgress<long> progress
+        , CancellationToken cancellationToken = default)
+    {
+        this.IOServices.File.Copy(this.FullName, destFileName, overwrite, progress, cancellationToken);
+
+        var copy = this.IOServices.GetFile(destFileName);
+
+        return copy;
+    }
 
     /// <summary>
     /// Deletes the file.
