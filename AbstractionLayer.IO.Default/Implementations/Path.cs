@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using SIO = System.IO;
 
 namespace DoenaSoft.AbstractionLayer.IOServices;
@@ -132,4 +133,99 @@ internal sealed class Path : IOServiceItem, IPath
     /// <returns>a random folder name or file name</returns>
     public string GetRandomFileName()
         => SIO.Path.GetRandomFileName();
+
+    public char FolderSeparatorChar
+        => SIO.Path.DirectorySeparatorChar;
+
+    public char AltFolderSeparatorChar
+        => SIO.Path.AltDirectorySeparatorChar;
+
+    public char PathSeparator
+        => SIO.Path.PathSeparator;
+
+    public char VolumeSeparatorChar
+        => SIO.Path.VolumeSeparatorChar;
+
+#if NET
+    public string Combine(params ReadOnlySpan<string> parts)
+        => SIO.Path.Combine(parts);
+
+    public string Join(params ReadOnlySpan<string> parts)
+        => SIO.Path.Join(parts);
+
+    public string Join(params string[] parts)
+        => SIO.Path.Join(parts);
+
+    public string Join(string path1, string path2)
+        => SIO.Path.Join(path1, path2);
+
+    public string Join(string path1, string path2, string path3)
+        => SIO.Path.Join(path1, path2, path3);
+
+    public string Join(string path1, string path2, string path3, string path4)
+        => SIO.Path.Join(path1, path2, path3, path4);
+
+    public string Join(ReadOnlySpan<char> path1, ReadOnlySpan<char> path2)
+        => SIO.Path.Join(path1, path2);
+
+    public string Join(ReadOnlySpan<char> path1, ReadOnlySpan<char> path2, ReadOnlySpan<char> path3)
+        => SIO.Path.Join(path1, path2, path3);
+
+    public string Join(ReadOnlySpan<char> path1, ReadOnlySpan<char> path2, ReadOnlySpan<char> path3, ReadOnlySpan<char> path4)
+        => SIO.Path.Join(path1, path2, path3, path4);
+
+    public bool TryJoin(ReadOnlySpan<char> path1, ReadOnlySpan<char> path2, Span<char> destination, out int charsWritten)
+        => SIO.Path.TryJoin(path1, path2, destination, out charsWritten);
+
+    public bool TryJoin(ReadOnlySpan<char> path1, ReadOnlySpan<char> path2, ReadOnlySpan<char> path3, Span<char> destination, out int charsWritten)
+        => SIO.Path.TryJoin(path1, path2, path3, destination, out charsWritten);
+
+    public bool EndsInFolderSeparator(string path)
+        => SIO.Path.EndsInDirectorySeparator(path);
+
+    public bool EndsInFolderSeparator(ReadOnlySpan<char> path)
+        => SIO.Path.EndsInDirectorySeparator(path);
+
+    public string TrimEndingFolderSeparator(string path)
+        => SIO.Path.TrimEndingDirectorySeparator(path);
+
+    public ReadOnlySpan<char> TrimEndingFolderSeparator(ReadOnlySpan<char> path)
+        => SIO.Path.TrimEndingDirectorySeparator(path);
+
+    public bool Exists(string path)
+        => SIO.Path.Exists(path);
+
+    public string GetFullPath(string path, string basePath)
+        => SIO.Path.GetFullPath(path, basePath);
+
+    public string GetRelativePath(string relativeTo, string path)
+        => SIO.Path.GetRelativePath(relativeTo, path);
+
+    public bool IsPathFullyQualified(string path)
+        => SIO.Path.IsPathFullyQualified(path);
+
+    public bool IsPathFullyQualified(ReadOnlySpan<char> path)
+        => SIO.Path.IsPathFullyQualified(path);
+
+    public ReadOnlySpan<char> GetFolderName(ReadOnlySpan<char> path)
+        => SIO.Path.GetDirectoryName(path);
+
+    public ReadOnlySpan<char> GetExtension(ReadOnlySpan<char> path)
+        => SIO.Path.GetExtension(path);
+
+    public ReadOnlySpan<char> GetFileName(ReadOnlySpan<char> path)
+        => SIO.Path.GetFileName(path);
+
+    public ReadOnlySpan<char> GetFileNameWithoutExtension(ReadOnlySpan<char> path)
+        => SIO.Path.GetFileNameWithoutExtension(path);
+
+    public ReadOnlySpan<char> GetPathRoot(ReadOnlySpan<char> path)
+        => SIO.Path.GetPathRoot(path);
+
+    public bool HasExtension(ReadOnlySpan<char> path)
+        => SIO.Path.HasExtension(path);
+
+    public bool IsPathRooted(ReadOnlySpan<char> path)
+        => SIO.Path.IsPathRooted(path);
+#endif
 }

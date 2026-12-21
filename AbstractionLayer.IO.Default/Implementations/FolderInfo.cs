@@ -207,6 +207,179 @@ internal sealed class FolderInfo : IOServiceItem, IFolderInfo, IEquatable<Folder
         => _actual.GetFiles(searchPattern)
             .Select(f => new FileInfo(this.IOServices, f));
 
+    /// <summary>
+    /// Gets the extension part of the folder name, including the leading dot.
+    /// </summary>
+    public string Extension
+        => _actual.Extension;
+
+    /// <summary>
+    /// Refreshes the state of the object.
+    /// </summary>
+    public void Refresh()
+        => _actual.Refresh();
+
+    /// <summary>
+    /// Creates a subfolder or subfolders on the specified path. The specified path can be relative to this instance of the <see cref="IFolderInfo"/>.
+    /// </summary>
+    public IFolderInfo CreateSubfolder(string path)
+        => new FolderInfo(this.IOServices, _actual.CreateSubdirectory(path));
+
+    /// <summary>
+    /// Returns an enumerable collection of folder information in the current folder.
+    /// </summary>
+    public IEnumerable<IFolderInfo> EnumerateFolders()
+        => _actual.EnumerateDirectories()
+            .Select(d => new FolderInfo(this.IOServices, d));
+
+    /// <summary>
+    /// Returns an enumerable collection of folder information that matches a specified search pattern.
+    /// </summary>
+    public IEnumerable<IFolderInfo> EnumerateFolders(string searchPattern)
+        => _actual.EnumerateDirectories(searchPattern)
+            .Select(d => new FolderInfo(this.IOServices, d));
+
+    /// <summary>
+    /// Returns an enumerable collection of folder information that matches a specified search pattern and search subfolder option.
+    /// </summary>
+    public IEnumerable<IFolderInfo> EnumerateFolders(string searchPattern, SIO.SearchOption searchOption)
+        => _actual.EnumerateDirectories(searchPattern, searchOption)
+            .Select(d => new FolderInfo(this.IOServices, d));
+
+    /// <summary>
+    /// Returns an enumerable collection of file information in the current folder.
+    /// </summary>
+    public IEnumerable<IFileInfo> EnumerateFiles()
+        => _actual.EnumerateFiles()
+            .Select(f => new FileInfo(this.IOServices, f));
+
+    /// <summary>
+    /// Returns an enumerable collection of file information that matches a search pattern.
+    /// </summary>
+    public IEnumerable<IFileInfo> EnumerateFiles(string searchPattern)
+        => _actual.EnumerateFiles(searchPattern)
+            .Select(f => new FileInfo(this.IOServices, f));
+
+    /// <summary>
+    /// Returns an enumerable collection of file information that matches a specified search pattern and search subfolder option.
+    /// </summary>
+    public IEnumerable<IFileInfo> EnumerateFiles(string searchPattern, SIO.SearchOption searchOption)
+        => _actual.EnumerateFiles(searchPattern, searchOption)
+            .Select(f => new FileInfo(this.IOServices, f));
+
+    /// <summary>
+    /// Returns an enumerable collection of file system information in the current folder.
+    /// </summary>
+    public IEnumerable<IFileSystemInfo> EnumerateFileSystemInfos()
+        => _actual.EnumerateFileSystemInfos()
+            .Select(i => FileSystemInfoFactory.Create(this.IOServices, i));
+
+    /// <summary>
+    /// Returns an enumerable collection of file system information that matches a specified search pattern.
+    /// </summary>
+    public IEnumerable<IFileSystemInfo> EnumerateFileSystemInfos(string searchPattern)
+        => _actual.EnumerateFileSystemInfos(searchPattern)
+            .Select(i => FileSystemInfoFactory.Create(this.IOServices, i));
+
+    /// <summary>
+    /// Returns an enumerable collection of file system information that matches a specified search pattern and search subfolder option.
+    /// </summary>
+    public IEnumerable<IFileSystemInfo> EnumerateFileSystemInfos(string searchPattern, SIO.SearchOption searchOption)
+        => _actual.EnumerateFileSystemInfos(searchPattern, searchOption)
+            .Select(i => FileSystemInfoFactory.Create(this.IOServices, i));
+
+    /// <summary>
+    /// Returns the file system information in the current folder.
+    /// </summary>
+    public IEnumerable<IFileSystemInfo> GetFileSystemInfos()
+        => _actual.GetFileSystemInfos()
+            .Select(i => FileSystemInfoFactory.Create(this.IOServices, i));
+
+    /// <summary>
+    /// Returns the file system information that matches a specified search pattern.
+    /// </summary>
+    public IEnumerable<IFileSystemInfo> GetFileSystemInfos(string searchPattern)
+        => _actual.GetFileSystemInfos(searchPattern)
+            .Select(i => FileSystemInfoFactory.Create(this.IOServices, i));
+
+    /// <summary>
+    /// Returns the file system information that matches a specified search pattern and search subfolder option.
+    /// </summary>
+    public IEnumerable<IFileSystemInfo> GetFileSystemInfos(string searchPattern, SIO.SearchOption searchOption)
+        => _actual.GetFileSystemInfos(searchPattern, searchOption)
+            .Select(i => FileSystemInfoFactory.Create(this.IOServices, i));
+
+#if NET
+    /// <summary>
+    /// Gets the target path of the link, or null if this instance doesn't represent a link.
+    /// </summary>
+    public string LinkTarget
+        => _actual.LinkTarget;
+
+    /// <summary>
+    /// Gets or sets the Unix file mode for the current folder.
+    /// </summary>
+    public SIO.UnixFileMode UnixFileMode
+    {
+        get => _actual.UnixFileMode;
+        set => _actual.UnixFileMode = value;
+    }
+
+    /// <summary>
+    /// Creates a symbolic link located in <see cref="FullName"/> that points to the specified path.
+    /// </summary>
+    public void CreateAsSymbolicLink(string pathToTarget)
+        => _actual.CreateAsSymbolicLink(pathToTarget);
+
+    /// <summary>
+    /// Gets the target of the specified link.
+    /// </summary>
+    public IFileSystemInfo ResolveLinkTarget(bool returnFinalTarget)
+        => FileSystemInfoFactory.Create(this.IOServices, _actual.ResolveLinkTarget(returnFinalTarget));
+
+    /// <summary>
+    /// Returns the subfolders of the current folder that match the given search pattern and enumeration options.
+    /// </summary>
+    public IEnumerable<IFolderInfo> GetFolders(string searchPattern, SIO.EnumerationOptions enumerationOptions)
+        => _actual.GetDirectories(searchPattern, enumerationOptions)
+            .Select(d => new FolderInfo(this.IOServices, d));
+
+    /// <summary>
+    /// Returns the files of the current folder that match the given search pattern and enumeration options.
+    /// </summary>
+    public IEnumerable<IFileInfo> GetFiles(string searchPattern, SIO.EnumerationOptions enumerationOptions)
+        => _actual.GetFiles(searchPattern, enumerationOptions)
+            .Select(f => new FileInfo(this.IOServices, f));
+
+    /// <summary>
+    /// Returns the file system information that matches the given search pattern and enumeration options.
+    /// </summary>
+    public IEnumerable<IFileSystemInfo> GetFileSystemInfos(string searchPattern, SIO.EnumerationOptions enumerationOptions)
+        => _actual.GetFileSystemInfos(searchPattern, enumerationOptions)
+            .Select(i => FileSystemInfoFactory.Create(this.IOServices, i));
+
+    /// <summary>
+    /// Returns an enumerable collection of folder information that matches the given search pattern and enumeration options.
+    /// </summary>
+    public IEnumerable<IFolderInfo> EnumerateFolders(string searchPattern, SIO.EnumerationOptions enumerationOptions)
+        => _actual.EnumerateDirectories(searchPattern, enumerationOptions)
+            .Select(d => new FolderInfo(this.IOServices, d));
+
+    /// <summary>
+    /// Returns an enumerable collection of file information that matches the given search pattern and enumeration options.
+    /// </summary>
+    public IEnumerable<IFileInfo> EnumerateFiles(string searchPattern, SIO.EnumerationOptions enumerationOptions)
+        => _actual.EnumerateFiles(searchPattern, enumerationOptions)
+            .Select(f => new FileInfo(this.IOServices, f));
+
+    /// <summary>
+    /// Returns an enumerable collection of file system information that matches the given search pattern and enumeration options.
+    /// </summary>
+    public IEnumerable<IFileSystemInfo> EnumerateFileSystemInfos(string searchPattern, SIO.EnumerationOptions enumerationOptions)
+        => _actual.EnumerateFileSystemInfos(searchPattern, enumerationOptions)
+            .Select(i => FileSystemInfoFactory.Create(this.IOServices, i));
+#endif
+
     #region IEquatable<IFolderInfo>
 
     /// <summary>

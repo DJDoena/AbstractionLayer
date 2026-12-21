@@ -226,6 +226,18 @@ internal sealed class MockFileInfo : IFileInfo
     public SIO.Stream OpenRead() => throw new NotImplementedException();
     public SIO.StreamReader OpenText() => throw new NotImplementedException();
     public SIO.Stream OpenWrite() => throw new NotImplementedException();
+    public SIO.StreamWriter AppendText() => throw new NotImplementedException();
+    public IFileInfo Replace(string destinationFileName, string destinationBackupFileName) => throw new NotImplementedException();
+    public IFileInfo Replace(string destinationFileName, string destinationBackupFileName, bool ignoreMetadataErrors) => throw new NotImplementedException();
+    public void Encrypt() => throw new NotImplementedException();
+    public void Decrypt() => throw new NotImplementedException();
+    public void Refresh() => throw new NotImplementedException();
+    public string LinkTarget => throw new NotImplementedException();
+    public SIO.UnixFileMode UnixFileMode { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
+    public void CreateAsSymbolicLink(string pathToTarget) => throw new NotImplementedException();
+    public IFileSystemInfo ResolveLinkTarget(bool returnFinalTarget) => throw new NotImplementedException();
+    public void MoveTo(string targetFileName, bool overwrite) => throw new NotImplementedException();
+    public SIO.Stream Open(SIO.FileStreamOptions options) => throw new NotImplementedException();
 
     public bool Equals(IFileInfo other)
     {

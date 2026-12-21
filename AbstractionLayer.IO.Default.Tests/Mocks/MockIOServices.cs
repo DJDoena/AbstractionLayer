@@ -68,5 +68,7 @@ internal sealed class MockIOServices : IIOServices
 
     public IFileSystemWatcher GetFileSystemWatcher(string folder, string searchPattern = "*.*") => throw new NotImplementedException();
 
+    public IFileSystemWatcher GetFileSystemWatcher() => throw new NotImplementedException();
+
     public IRenameQueue CreateRenameQueue(ILogger logger = null) => new RenameQueue(this, logger);
 }

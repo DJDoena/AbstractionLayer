@@ -255,6 +255,8 @@ if (!result.Success)
 - All file modification operations support optional logging through `ILogger`
 - Implementations are thread-safe when accessing different files/folders
 - `FileSystemWatcher` implementation properly wraps `System.IO.FileSystemWatcher` events
+- The wrappers expose the full `System.IO` surface of `File`, `Directory`, `Path`, `FileInfo`, `DirectoryInfo`, `DriveInfo` and `FileSystemWatcher` available for the target framework. Modern-.NET-only members (async APIs, `Span`/`Memory` overloads, `EnumerationOptions`, symbolic links, Unix file modes, ...) are only available on net10.0.
+- `Enumerate*` methods are lazy; `Get*` methods return materialized results
 
 
 Package Id: `DoenaSoft.AbstractionLayer.IO`

@@ -51,6 +51,7 @@ internal sealed class DriveInfo : IOServiceItem, IDriveInfo
 
             return volumeLabel;
         }
+        set => _actual.VolumeLabel = value;
     }
 
     public string RootFolderName

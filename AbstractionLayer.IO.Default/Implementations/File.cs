@@ -1,6 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
+using Microsoft.Win32.SafeHandles;
 using SIO = System.IO;
 
 namespace DoenaSoft.AbstractionLayer.IOServices;
@@ -195,6 +198,187 @@ internal sealed class File : IOServiceItem, IFile
 
     public void WriteAllText(string path, string contents, Encoding encoding)
         => SIO.File.WriteAllText(path, contents, encoding);
+
+    public SIO.Stream Create(string path, int bufferSize)
+        => SIO.File.Create(path, bufferSize);
+
+    public SIO.Stream Create(string path, int bufferSize, SIO.FileOptions options)
+        => SIO.File.Create(path, bufferSize, options);
+
+    public void Encrypt(string path)
+        => SIO.File.Encrypt(path);
+
+    public void Decrypt(string path)
+        => SIO.File.Decrypt(path);
+
+    public IEnumerable<string> ReadLines(string path)
+        => SIO.File.ReadLines(path);
+
+    public IEnumerable<string> ReadLines(string path, Encoding encoding)
+        => SIO.File.ReadLines(path, encoding);
+
+#if NET
+    public void AppendAllBytes(string path, byte[] bytes)
+        => SIO.File.AppendAllBytes(path, bytes);
+
+    public void AppendAllBytes(string path, ReadOnlySpan<byte> bytes)
+        => SIO.File.AppendAllBytes(path, bytes);
+
+    public Task AppendAllBytesAsync(string path, byte[] bytes, CancellationToken cancellationToken = default)
+        => SIO.File.AppendAllBytesAsync(path, bytes, cancellationToken);
+
+    public Task AppendAllBytesAsync(string path, ReadOnlyMemory<byte> bytes, CancellationToken cancellationToken = default)
+        => SIO.File.AppendAllBytesAsync(path, bytes, cancellationToken);
+
+    public Task AppendAllLinesAsync(string path, IEnumerable<string> contents, CancellationToken cancellationToken = default)
+        => SIO.File.AppendAllLinesAsync(path, contents, cancellationToken);
+
+    public Task AppendAllLinesAsync(string path, IEnumerable<string> contents, Encoding encoding, CancellationToken cancellationToken = default)
+        => SIO.File.AppendAllLinesAsync(path, contents, encoding, cancellationToken);
+
+    public void AppendAllText(string path, ReadOnlySpan<char> contents)
+        => SIO.File.AppendAllText(path, contents);
+
+    public void AppendAllText(string path, ReadOnlySpan<char> contents, Encoding encoding)
+        => SIO.File.AppendAllText(path, contents, encoding);
+
+    public Task AppendAllTextAsync(string path, string contents, CancellationToken cancellationToken = default)
+        => SIO.File.AppendAllTextAsync(path, contents, cancellationToken);
+
+    public Task AppendAllTextAsync(string path, string contents, Encoding encoding, CancellationToken cancellationToken = default)
+        => SIO.File.AppendAllTextAsync(path, contents, encoding, cancellationToken);
+
+    public Task AppendAllTextAsync(string path, ReadOnlyMemory<char> contents, CancellationToken cancellationToken = default)
+        => SIO.File.AppendAllTextAsync(path, contents, cancellationToken);
+
+    public Task AppendAllTextAsync(string path, ReadOnlyMemory<char> contents, Encoding encoding, CancellationToken cancellationToken = default)
+        => SIO.File.AppendAllTextAsync(path, contents, encoding, cancellationToken);
+
+    public IFileSystemInfo CreateSymbolicLink(string path, string pathToTarget)
+    {
+        _logger?.WriteLine($"Create symbolic link \"{path}\"", true);
+        _logger?.WriteLine($"to                   \"{pathToTarget}\"");
+
+        return FileSystemInfoFactory.Create(this.IOServices, SIO.File.CreateSymbolicLink(path, pathToTarget));
+    }
+
+    public IFileSystemInfo ResolveLinkTarget(string linkPath, bool returnFinalTarget)
+        => FileSystemInfoFactory.Create(this.IOServices, SIO.File.ResolveLinkTarget(linkPath, returnFinalTarget));
+
+    public SIO.FileAttributes GetAttributes(SafeFileHandle fileHandle)
+        => SIO.File.GetAttributes(fileHandle);
+
+    public void SetAttributes(SafeFileHandle fileHandle, SIO.FileAttributes fileAttributes)
+        => SIO.File.SetAttributes(fileHandle, fileAttributes);
+
+    public DateTime GetCreationTime(SafeFileHandle fileHandle)
+        => SIO.File.GetCreationTime(fileHandle);
+
+    public DateTime GetCreationTimeUtc(SafeFileHandle fileHandle)
+        => SIO.File.GetCreationTimeUtc(fileHandle);
+
+    public DateTime GetLastAccessTime(SafeFileHandle fileHandle)
+        => SIO.File.GetLastAccessTime(fileHandle);
+
+    public DateTime GetLastAccessTimeUtc(SafeFileHandle fileHandle)
+        => SIO.File.GetLastAccessTimeUtc(fileHandle);
+
+    public DateTime GetLastWriteTime(SafeFileHandle fileHandle)
+        => SIO.File.GetLastWriteTime(fileHandle);
+
+    public DateTime GetLastWriteTimeUtc(SafeFileHandle fileHandle)
+        => SIO.File.GetLastWriteTimeUtc(fileHandle);
+
+    public void SetCreationTime(SafeFileHandle fileHandle, DateTime creationTime)
+        => SIO.File.SetCreationTime(fileHandle, creationTime);
+
+    public void SetCreationTimeUtc(SafeFileHandle fileHandle, DateTime creationTimeUtc)
+        => SIO.File.SetCreationTimeUtc(fileHandle, creationTimeUtc);
+
+    public void SetLastAccessTime(SafeFileHandle fileHandle, DateTime lastAccessTime)
+        => SIO.File.SetLastAccessTime(fileHandle, lastAccessTime);
+
+    public void SetLastAccessTimeUtc(SafeFileHandle fileHandle, DateTime lastAccessTimeUtc)
+        => SIO.File.SetLastAccessTimeUtc(fileHandle, lastAccessTimeUtc);
+
+    public void SetLastWriteTime(SafeFileHandle fileHandle, DateTime lastWriteTime)
+        => SIO.File.SetLastWriteTime(fileHandle, lastWriteTime);
+
+    public void SetLastWriteTimeUtc(SafeFileHandle fileHandle, DateTime lastWriteTimeUtc)
+        => SIO.File.SetLastWriteTimeUtc(fileHandle, lastWriteTimeUtc);
+
+    public SIO.UnixFileMode GetUnixFileMode(string path)
+        => SIO.File.GetUnixFileMode(path);
+
+    public SIO.UnixFileMode GetUnixFileMode(SafeFileHandle fileHandle)
+        => SIO.File.GetUnixFileMode(fileHandle);
+
+    public void SetUnixFileMode(string path, SIO.UnixFileMode mode)
+        => SIO.File.SetUnixFileMode(path, mode);
+
+    public void SetUnixFileMode(SafeFileHandle fileHandle, SIO.UnixFileMode mode)
+        => SIO.File.SetUnixFileMode(fileHandle, mode);
+
+    public SIO.Stream Open(string path, SIO.FileStreamOptions options)
+        => SIO.File.Open(path, options);
+
+    public SafeFileHandle OpenHandle(string path, SIO.FileMode mode = SIO.FileMode.Open, SIO.FileAccess access = SIO.FileAccess.Read, SIO.FileShare share = SIO.FileShare.Read, SIO.FileOptions options = SIO.FileOptions.None, long preallocationSize = 0)
+        => SIO.File.OpenHandle(path, mode, access, share, options, preallocationSize);
+
+    public Task<byte[]> ReadAllBytesAsync(string path, CancellationToken cancellationToken = default)
+        => SIO.File.ReadAllBytesAsync(path, cancellationToken);
+
+    public Task<string[]> ReadAllLinesAsync(string path, CancellationToken cancellationToken = default)
+        => SIO.File.ReadAllLinesAsync(path, cancellationToken);
+
+    public Task<string[]> ReadAllLinesAsync(string path, Encoding encoding, CancellationToken cancellationToken = default)
+        => SIO.File.ReadAllLinesAsync(path, encoding, cancellationToken);
+
+    public Task<string> ReadAllTextAsync(string path, CancellationToken cancellationToken = default)
+        => SIO.File.ReadAllTextAsync(path, cancellationToken);
+
+    public Task<string> ReadAllTextAsync(string path, Encoding encoding, CancellationToken cancellationToken = default)
+        => SIO.File.ReadAllTextAsync(path, encoding, cancellationToken);
+
+    public IAsyncEnumerable<string> ReadLinesAsync(string path, CancellationToken cancellationToken = default)
+        => SIO.File.ReadLinesAsync(path, cancellationToken);
+
+    public IAsyncEnumerable<string> ReadLinesAsync(string path, Encoding encoding, CancellationToken cancellationToken = default)
+        => SIO.File.ReadLinesAsync(path, encoding, cancellationToken);
+
+    public void WriteAllBytes(string path, ReadOnlySpan<byte> bytes)
+        => SIO.File.WriteAllBytes(path, bytes);
+
+    public Task WriteAllBytesAsync(string path, byte[] bytes, CancellationToken cancellationToken = default)
+        => SIO.File.WriteAllBytesAsync(path, bytes, cancellationToken);
+
+    public Task WriteAllBytesAsync(string path, ReadOnlyMemory<byte> bytes, CancellationToken cancellationToken = default)
+        => SIO.File.WriteAllBytesAsync(path, bytes, cancellationToken);
+
+    public Task WriteAllLinesAsync(string path, IEnumerable<string> contents, CancellationToken cancellationToken = default)
+        => SIO.File.WriteAllLinesAsync(path, contents, cancellationToken);
+
+    public Task WriteAllLinesAsync(string path, IEnumerable<string> contents, Encoding encoding, CancellationToken cancellationToken = default)
+        => SIO.File.WriteAllLinesAsync(path, contents, encoding, cancellationToken);
+
+    public void WriteAllText(string path, ReadOnlySpan<char> contents)
+        => SIO.File.WriteAllText(path, contents);
+
+    public void WriteAllText(string path, ReadOnlySpan<char> contents, Encoding encoding)
+        => SIO.File.WriteAllText(path, contents, encoding);
+
+    public Task WriteAllTextAsync(string path, string contents, CancellationToken cancellationToken = default)
+        => SIO.File.WriteAllTextAsync(path, contents, cancellationToken);
+
+    public Task WriteAllTextAsync(string path, string contents, Encoding encoding, CancellationToken cancellationToken = default)
+        => SIO.File.WriteAllTextAsync(path, contents, encoding, cancellationToken);
+
+    public Task WriteAllTextAsync(string path, ReadOnlyMemory<char> contents, CancellationToken cancellationToken = default)
+        => SIO.File.WriteAllTextAsync(path, contents, cancellationToken);
+
+    public Task WriteAllTextAsync(string path, ReadOnlyMemory<char> contents, Encoding encoding, CancellationToken cancellationToken = default)
+        => SIO.File.WriteAllTextAsync(path, contents, encoding, cancellationToken);
+#endif
 
     #endregion
 }

@@ -223,6 +223,83 @@ internal sealed class FileInfo : IOServiceItem, IFileInfo, IEquatable<FileInfo>,
     public SIO.Stream OpenWrite()
         => _actual.OpenWrite();
 
+    /// <summary>
+    /// Refreshes the state of the object.
+    /// </summary>
+    public void Refresh()
+        => _actual.Refresh();
+
+    /// <summary>
+    /// Replaces the contents of a specified file with the file described by the current object, deleting the original file, and creating a backup of the replaced file.
+    /// </summary>
+    public IFileInfo Replace(string destinationFileName, string destinationBackupFileName)
+        => new FileInfo(this.IOServices, _actual.Replace(destinationFileName, destinationBackupFileName));
+
+    /// <summary>
+    /// Replaces the contents of a specified file with the file described by the current object, deleting the original file, and creating a backup of the replaced file. Also specifies whether to ignore merge errors.
+    /// </summary>
+    public IFileInfo Replace(string destinationFileName, string destinationBackupFileName, bool ignoreMetadataErrors)
+        => new FileInfo(this.IOServices, _actual.Replace(destinationFileName, destinationBackupFileName, ignoreMetadataErrors));
+
+    /// <summary>
+    /// Encrypts a file so that only the account used to encrypt the file can decrypt it.
+    /// </summary>
+    public void Encrypt()
+        => _actual.Encrypt();
+
+    /// <summary>
+    /// Decrypts a file that was encrypted by the current account using the <see cref="Encrypt"/> method.
+    /// </summary>
+    public void Decrypt()
+        => _actual.Decrypt();
+
+    /// <summary>
+    /// Creates a StreamWriter that appends text to the file represented by this instance of the file.
+    /// </summary>
+    public SIO.StreamWriter AppendText()
+        => _actual.AppendText();
+
+#if NET
+    /// <summary>
+    /// Gets the target path of the link, or null if this instance doesn't represent a link.
+    /// </summary>
+    public string LinkTarget
+        => _actual.LinkTarget;
+
+    /// <summary>
+    /// Gets or sets the Unix file mode for the current file.
+    /// </summary>
+    public SIO.UnixFileMode UnixFileMode
+    {
+        get => _actual.UnixFileMode;
+        set => _actual.UnixFileMode = value;
+    }
+
+    /// <summary>
+    /// Creates a symbolic link located in <see cref="FullName"/> that points to the specified path.
+    /// </summary>
+    public void CreateAsSymbolicLink(string pathToTarget)
+        => _actual.CreateAsSymbolicLink(pathToTarget);
+
+    /// <summary>
+    /// Gets the target of the specified link.
+    /// </summary>
+    public IFileSystemInfo ResolveLinkTarget(bool returnFinalTarget)
+        => FileSystemInfoFactory.Create(this.IOServices, _actual.ResolveLinkTarget(returnFinalTarget));
+
+    /// <summary>
+    /// Moves a specified file to a new location, providing the options to specify a new file name and to overwrite the destination file if it already exists.
+    /// </summary>
+    public void MoveTo(string targetFileName, bool overwrite)
+        => _actual.MoveTo(targetFileName, overwrite);
+
+    /// <summary>
+    /// Opens a file with the specified options.
+    /// </summary>
+    public SIO.Stream Open(SIO.FileStreamOptions options)
+        => _actual.Open(options);
+#endif
+
     #region IEquatable<IFileInfo>
 
     /// <summary>
